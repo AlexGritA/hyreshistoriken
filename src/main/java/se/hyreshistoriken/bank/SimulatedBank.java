@@ -16,6 +16,8 @@ public class SimulatedBank implements BankDataProvider {
         return switch (accountNumber) {
             case "1111-1" -> linaTransactions();
             case "2222-2" -> erikTransactions();
+            case "3333-3" -> saraTransactions();
+            case "4444-4" -> amirTransactions();
             default -> List.of();
         };
     }
@@ -124,6 +126,117 @@ public class SimulatedBank implements BankDataProvider {
                     new BigDecimal("1500"),
                     BankTransaction.Direction.OUTGOING,
                     "ICA Kvantum Malmö",
+                    "BG 5555-1234"
+            ));
+        }
+        return transactions;
+    }
+    /**
+     * Sara: a student who moves to a new landlord halfway through the period.
+     * With her first landlord the rent is raised once, as happens with yearly rent increases.
+     * After the move she pays a different amount to a different recipient, so rent detection
+     * must handle both a changed amount and a changed landlord while still forming one history.
+     */
+    private List<BankTransaction> saraTransactions() {
+        List<BankTransaction> transactions = new ArrayList<>();
+        LocalDate start = LocalDate.of(2026, 12, 1);
+
+        for (int i = 0; i < 24; i++) {
+            LocalDate month = start.minusMonths(i);
+
+            if (i >= 12) {
+                BigDecimal oldRent = i >= 18 ? new BigDecimal("4200") : new BigDecimal("4350");
+
+                transactions.add(new BankTransaction(
+                        "SARA-RENT-" + i,
+                        month.withDayOfMonth(27),
+                        oldRent,
+                        BankTransaction.Direction.OUTGOING,
+                        "Studentbostäder Lund AB",
+                        "BG 5345-6789"
+                ));
+            } else {
+                transactions.add(new BankTransaction(
+                        "SARA-RENT-" + i,
+                        month.withDayOfMonth(27),
+                        new BigDecimal("5100"),
+                        BankTransaction.Direction.OUTGOING,
+                        "Malmö Studentbo AB",
+                        "BG 5456-7890"
+                ));
+            }
+
+            transactions.add(new BankTransaction(
+                    "SARA-CSN-" + i,
+                    month.withDayOfMonth(25),
+                    new BigDecimal("12000"),
+                    BankTransaction.Direction.INCOMING,
+                    "CSN",
+                    "3333-3"
+            ));
+
+            transactions.add(new BankTransaction(
+                    "SARA-ICA-" + i,
+                    month.withDayOfMonth(15),
+                    new BigDecimal("1200"),
+                    BankTransaction.Direction.OUTGOING,
+                    "ICA Nära Lund",
+                    "BG 5555-1234"
+            ));
+        }
+        return transactions;
+    }
+    /**
+     * Amir: shares an apartment and pays the full rent once a month.
+     * January rent is paid in advance in December, so December contains two rent payments
+     * and January contains none. Rent detection must not treat this as a gap or a double payment.
+     * He also receives a monthly Swish from his roommate, which is incoming and must be ignored.
+     */
+    private List<BankTransaction> amirTransactions() {
+        List<BankTransaction> transactions = new ArrayList<>();
+        LocalDate start = LocalDate.of(2026, 12, 1);
+
+        for (int i = 0; i < 24; i++) {
+            LocalDate month = start.minusMonths(i);
+            boolean paidInAdvance = month.getMonthValue() == 1;
+
+            LocalDate rentDate = paidInAdvance
+                    ? month.minusMonths(1).withDayOfMonth(15)
+                    : month.withDayOfMonth(27);
+
+            transactions.add(new BankTransaction(
+                    "AMIR-RENT-" + i,
+                    rentDate,
+                    new BigDecimal("9600"),
+                    BankTransaction.Direction.OUTGOING,
+                    "Hyresbolaget Syd AB",
+                    "BG 5567-8901"
+            ));
+
+            transactions.add(new BankTransaction(
+                    "AMIR-SALARY-" + i,
+                    month.withDayOfMonth(25),
+                    new BigDecimal("26000"),
+                    BankTransaction.Direction.INCOMING,
+                    "Malmö Stad",
+                    "4444-4"
+            ));
+
+            transactions.add(new BankTransaction(
+                    "AMIR-SWISH-" + i,
+                    month.withDayOfMonth(24),
+                    new BigDecimal("4800"),
+                    BankTransaction.Direction.INCOMING,
+                    "Omar Hassan",
+                    "Swish 0709876543"
+            ));
+
+            transactions.add(new BankTransaction(
+                    "AMIR-ICA-" + i,
+                    month.withDayOfMonth(8),
+                    new BigDecimal("1800"),
+                    BankTransaction.Direction.OUTGOING,
+                    "ICA Supermarket Malmö",
                     "BG 5555-1234"
             ));
         }
