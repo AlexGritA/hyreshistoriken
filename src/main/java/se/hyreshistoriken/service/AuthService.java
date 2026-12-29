@@ -3,6 +3,7 @@ package se.hyreshistoriken.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import se.hyreshistoriken.dto.LoginRequest;
+import se.hyreshistoriken.dto.LoginResponse;
 import se.hyreshistoriken.dto.RegisterRequest;
 import se.hyreshistoriken.dto.TenantResponse;
 import se.hyreshistoriken.entity.Tenant;
@@ -21,10 +22,12 @@ public class AuthService {
 
     private final TenantRepository tenantRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
-    public AuthService(TenantRepository tenantRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(TenantRepository tenantRepository, PasswordEncoder passwordEncoder, TokenService tokenService) {
         this.tenantRepository = tenantRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tokenService = tokenService;
     }
 
     public TenantResponse register(RegisterRequest request) {
@@ -40,7 +43,7 @@ public class AuthService {
         return toResponse(saved);
     }
 
-    public TenantResponse login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
         String email = normalizeEmail(request.email());
 
         Tenant tenant = tenantRepository.findByEmail(email)
@@ -50,7 +53,8 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
-        return toResponse(tenant);
+        String token = tokenService.createToken(tenant);
+        return new LoginResponse(token, "Bearer", toResponse(tenant));
     }
 
     private String normalizeEmail(String email) {

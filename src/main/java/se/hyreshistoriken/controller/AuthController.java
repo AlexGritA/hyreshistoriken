@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import se.hyreshistoriken.dto.LoginRequest;
+import se.hyreshistoriken.dto.LoginResponse;
 import se.hyreshistoriken.dto.RegisterRequest;
 import se.hyreshistoriken.dto.TenantResponse;
 import se.hyreshistoriken.service.AuthService;
@@ -30,7 +31,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<TenantResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
     }
 }
