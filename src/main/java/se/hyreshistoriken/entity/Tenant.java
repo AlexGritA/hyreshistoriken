@@ -4,11 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/**
- * A tenant with an account in the system. Everything else in the system
- * (bank connection, transactions, rent periods, contracts, share links) belongs to a tenant.
- * The password is never stored in plain text, only as a hash.
- */
 @Entity
 @Table(name = "tenants")
 public class Tenant {
